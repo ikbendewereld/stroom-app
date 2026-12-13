@@ -1,0 +1,17 @@
+STROOM - je YouTube-livestreams, zonder browser
+
+Installeren
+1. Sleep Stroom naar de map Applications (Programma's).
+2. Open Stroom. macOS meldt dat de app niet gecontroleerd kan worden,
+   omdat hij niet via de App Store komt. Klik op "Gereed".
+3. Open Systeeminstellingen > Privacy en beveiliging.
+   Scroll naar beneden en klik bij "Stroom" op "Open toch".
+4. Klaar. Vanaf nu opent Stroom gewoon.
+
+Gebruik
+- "+ Toevoegen": plak een YouTube-link van een livestream of een kanaal.
+- Klik op een zender om hem af te spelen.
+- KIJK / LUISTER: wissel tussen beeld en alleen geluid.
+- Venster dicht? Stroom speelt door. Bedien hem via het radio-icoon in de menubalk.
+- Sneltoetsen: spatie = pauze, Cmd+L = kijken/luisteren,
+  Cmd+1..9 = zender kiezen, Cmd+pijltjes = vorige/volgende.

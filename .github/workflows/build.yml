@@ -1,0 +1,77 @@
+name: Bouw Mac-app
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: XcodeGen installeren
+        run: brew install xcodegen
+
+      - name: Xcode-project maken
+        run: xcodegen generate
+
+      - name: App bouwen (Apple Silicon + Intel)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Stroom.xcodeproj \
+            -scheme Stroom \
+            -configuration Release \
+            -derivedDataPath build \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=YES CODE_SIGN_STYLE=Manual \
+            build | tee build.log | grep -E "error|warning: .*Swift|BUILD" || true
+          test -d build/Build/Products/Release/Stroom.app || (tail -n 200 build.log; exit 1)
+
+      - name: Ad-hoc ondertekenen en controleren
+        run: |
+          APP=build/Build/Products/Release/Stroom.app
+          codesign --force --deep --sign - --timestamp=none "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign -dv "$APP" 2>&1 | head -n 20
+          lipo -info "$APP/Contents/MacOS/Stroom"
+
+      - name: DMG maken
+        run: |
+          mkdir -p dmg
+          cp -R build/Build/Products/Release/Stroom.app dmg/
+          ln -s /Applications dmg/Applications
+          cp scripts/LEES-MIJ.txt "dmg/LEES MIJ.txt"
+          hdiutil create -volname "Stroom" -srcfolder dmg -ov -format UDZO Stroom.dmg
+          (cd build/Build/Products/Release && ditto -c -k --keepParent Stroom.app ../../../../Stroom.zip)
+          ls -lh Stroom.dmg Stroom.zip
+
+      - name: Bestanden bewaren
+        uses: actions/upload-artifact@v4
+        with:
+          name: Stroom
+          path: |
+            Stroom.dmg
+            Stroom.zip
+
+      - name: Release publiceren
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Stroom.dmg
+            Stroom.zip
+          body: |
+            Download **Stroom.dmg**, open hem en sleep Stroom naar je Programma's-map.
+
+            De app is zelf ondertekend (geen Apple Developer-account). De eerste keer openen:
+            1. Open Stroom; macOS zegt dat de app niet gecontroleerd kan worden. Klik op **Gereed**.
+            2. Ga naar **Systeeminstellingen > Privacy en beveiliging**, scroll naar beneden en klik bij Stroom op **Open toch**.
+            Daarna opent Stroom gewoon.
