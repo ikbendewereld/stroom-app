@@ -62,9 +62,12 @@ jobs:
             Stroom.zip
 
       - name: Release publiceren
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Stroom {0}', github.ref_name) || format('Stroom (build {0})', github.run_number) }}
+          make_latest: true
           files: |
             Stroom.dmg
             Stroom.zip

@@ -9,7 +9,7 @@ Een kleine Mac-app om YouTube-livestreams te kijken of alleen te luisteren, zond
 
 ## Downloaden
 
-Pak de nieuwste `Stroom.dmg` bij [Releases](../../releases). Zie `scripts/LEES-MIJ.txt` voor de eerste keer openen
+Download de nieuwste [Stroom.dmg](https://github.com/ikbendewereld/stroom-app/releases/latest/download/Stroom.dmg). Zie `scripts/LEES-MIJ.txt` voor de eerste keer openen
 (de app is ad-hoc ondertekend, zonder Apple Developer-account).
 
 ## Bouwen
